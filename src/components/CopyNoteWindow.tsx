@@ -72,10 +72,15 @@ interface NoteEncounter {
 /**
  * The encounter of a fight, for the note header.
  * A dungeon run is told apart by `fight.dungeon` (it has no encounter id).
- * A raid boss: its id from the zone data (no fallback to the selected boss: that gave wrong ids).
+ * A raid boss: its id from the zone data.
+ * Rankings only load fights of the selected boss, but keep `fight.boss` on the first fight only: the others use the selected boss.
+ * No such fallback on user reports: there the selected boss is stale (it gave wrong ids).
  */
 function useNoteEncounter(fight: Fight | null | undefined): NoteEncounter {
-    const boss_slug = fight?.boss?.boss_slug
+    const mode = useAppSelector(ui_store.get_mode)
+    const selected_boss_slug = useAppSelector(state => state.ui.boss_slug)
+    const is_ranking = mode === "spec_ranking" || mode === "comp_ranking"
+    const boss_slug = fight?.boss?.boss_slug ?? (is_ranking ? selected_boss_slug || undefined : undefined)
     const boss = useAppSelector(state => boss_slug ? get_boss(state, boss_slug) : null)
     const dungeon = useAppSelector(state => fight?.dungeon ? get_dungeon(state, fight.dungeon) : undefined)
 
