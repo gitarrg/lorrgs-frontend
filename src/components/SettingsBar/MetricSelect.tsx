@@ -75,6 +75,9 @@ export default function MetricSelect() {
     const button = <MetricIcon metric_name={metric} />
     const role = useAppSelector(state => get_role(state, get_spec(state)?.role))
 
+    // nothing to choose from (eg.: dps specs only rank by dps)
+    if (!role || role.metrics.length <= 1) { return null }
+
     return (
         <DropdownMenu button={button}>
             {role?.metrics.map(metric =>
